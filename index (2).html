@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unibaho – Talaba, O’qituvchi, Administrator</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--tx:#1f2937;--mu:#6b7280;--bd:#e5e7eb;--hd:#3a8dbd;--sb:#1f2a37;--gr:#00a65a;--rd:#d9534f;--lk:#2b6f9e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12171d;--card:#1b232c;--tx:#e5e7eb;--mu:#9aa4b2;--bd:#2c3744;--lk:#7cc0ea}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font:14px/1.45 "Source Sans 3",-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select{font:inherit}
+.login{max-width:340px;margin:8vh auto;background:var(--card);border-top:3px solid var(--gr);padding:20px;box-shadow:0 1px 4px #0002}
+.login h2{font-size:16px;font-weight:400;text-align:center;margin:8px 0 2px}.login p{text-align:center;color:var(--mu);font-size:12px;margin:0 0 14px}
+.crest{width:64px;height:64px;border-radius:50%;margin:0 auto;background:radial-gradient(circle,#ffe66d 35%,#2a9d5c 36% 62%,#2b6f9e 63%)}
+input,select{width:100%;padding:8px 10px;margin:5px 0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:2px}
+.btn{background:var(--hd);color:#fff;border:0;padding:8px 14px;cursor:pointer;border-radius:2px}.btn.g{background:var(--gr)}.btn.r{background:var(--rd)}.btn.s{padding:3px 8px;font-size:12px}
+.err{color:var(--rd);font-size:12px;min-height:16px}.demo{font-size:12px;color:var(--mu);margin-top:10px;border-top:1px solid var(--bd);padding-top:8px}
+.demo a{color:var(--lk);cursor:pointer;display:block}
+#app{display:none;min-height:100vh}
+header{background:var(--hd);color:#fff;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header b{font-weight:600;font-size:17px}.who{font-size:12px;display:flex;gap:12px;align-items:center}
+.wrap{display:flex}nav{width:190px;background:var(--sb);min-height:calc(100vh - 44px);padding-top:6px;flex:none}
+nav a{display:block;color:#cbd5e1;padding:10px 16px;cursor:pointer;font-size:13px}nav a:hover,nav a.on{background:#2b3948;color:#fff;border-left:3px solid var(--gr);padding-left:13px}
+main{flex:1;padding:14px;min-width:0}
+.bar{background:var(--card);display:flex;align-items:center;gap:12px;margin-bottom:12px}.bar i{background:var(--gr);width:50px;height:50px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:22px}
+.sec{background:var(--card);margin-bottom:12px}.sec h3{margin:0;padding:8px 12px;background:var(--bg);border:1px solid var(--bd);font-size:14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:14px}
+.tile{text-align:center;cursor:pointer;color:var(--lk);padding:6px}.tile u{text-decoration:none;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;margin:0 auto 6px;font-size:26px;color:#fff;box-shadow:inset -6px -6px 0 #0002}
+.box{background:var(--card);padding:14px;border:1px solid var(--bd);margin-bottom:12px}.box h3{margin:0 0 10px;font-size:15px}
+.ov{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left}th{background:var(--bg)}
+td input{width:70px;margin:0;padding:3px 5px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:120px}
+.tag{padding:1px 7px;border-radius:9px;font-size:12px;color:#fff}.ok{background:var(--gr)}.no{background:var(--rd)}.wa{background:#e08e0b}
+#toast{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--gr);color:#fff;padding:10px 16px;display:none;z-index:9}
+@media(max-width:700px){nav{width:100%;min-height:0;display:flex;overflow-x:auto}.wrap{flex-direction:column}nav a{white-space:nowrap}}
+</style></head><body>
+<div class="login" id="login">
+ <div class="crest"></div><h2>Unibaho</h2><p>Axborot tizimi</p>
+ <input id="u" placeholder="Login (ID)" autocomplete="off"><input id="p" type="password" placeholder="Parol">
+ <div class="err" id="e"></div><button class="btn" style="width:100%" id="go">Kirish</button>
+</div>
+<div id="app"><header><b>Unibaho</b><div class="who"><span id="nm"></span><button class="btn s" id="out">Chiqish</button></div></header>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const SUBJ=["Matematika","Dasturlash","Fizika","Ingliz tili","Ma’lumotlar bazasi"];
+const DAYS=["Dushanba","Seshanba","Chorshanba","Payshanba","Juma"];
+const SCH={Dushanba:["Matematika 8:30 (201)","Dasturlash 10:00 (Lab-3)"],Seshanba:["Fizika 8:30 (105)","Ingliz tili 10:00 (212)"],Chorshanba:["Ma’lumotlar bazasi 8:30 (Lab-1)"],Payshanba:["Dasturlash 8:30 (Lab-3)","Matematika 10:00 (201)"],Juma:["Ingliz tili 8:30 (212)","Fizika 10:00 (105)"]};
+const DATES=["01.12","02.12","03.12","04.12"];
+let DB={users:[
+ {id:"admin",pw:"admin",role:"admin",name:"Administrator"},
+ {id:"oqituvchi1",pw:"1234",role:"teacher",name:"Karimov S. T.",group:"651-24 DI",subj:"Dasturlash"},
+ {id:"talaba1",pw:"1234",role:"student",name:"Ibrohimov A. A.",group:"651-24 DI"},
+ {id:"talaba2",pw:"1234",role:"student",name:"Qodirova M. B.",group:"651-24 DI"},
+ {id:"talaba3",pw:"1234",role:"student",name:"Tursunov J. K.",group:"651-24 DI"}],
+ grades:{},att:{},cfg:{univ:"Unibaho",sem:5,year:"2026-2027"}};
+// boshlang‘ich baholar va davomat
+DB.users.filter(u=>u.role=="student").forEach((u,i)=>{DB.grades[u.id]={};SUBJ.forEach((s,j)=>DB.grades[u.id][s]=60+((i*7+j*11)%40));
+ DB.att[u.id]={};DATES.forEach((d,k)=>DB.att[u.id][d]=(i+k)%4==3?"n":"p")});
+let me=null,view="home";
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2200)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function login(){const u=DB.users.find(x=>x.id==$("#u").value.trim()&&x.pw==$("#p").value);
+ if(!u){$("#e").textContent="Login yoki parol noto‘g‘ri";return}
+ me=u;$("#login").style.display="none";$("#app").style.display="block";$("#nm").textContent=u.name+" ("+{student:"Talaba",teacher:"O’qituvchi",admin:"Admin"}[u.role]+")";go("home");toast("Siz tizimga muvaffaqiyatli kirdingiz")}
+$("#go").onclick=login;$("#p").onkeydown=e=>{if(e.key=="Enter")login()};
+$("#out").onclick=()=>{me=null;$("#app").style.display="none";$("#login").style.display="block";$("#p").value="";$("#e").textContent=""};
+const MENU={student:[["home","Bosh sahifa"],["grades","Baholarim"],["att","Davomat"],["sched","Dars jadvali"],["plan","Fanlar (o‘quv reja)"],["perf","O‘zlashtirish"]],
+ teacher:[["home","Bosh sahifa"],["tgrades","Baho qo‘yish"],["tatt","Davomat belgilash"],["groups","Fanlar va guruhlar"],["tres","Natijalar"]],
+ admin:[["home","Bosh sahifa"],["users","Foydalanuvchilar"],["pass","Login va parollar"],["set","Tizim sozlamalari"]]};
+const TILES={student:[["grades","Baholarim","#2a9d8f","★"],["att","Davomat","#3a8dbd","✔"],["sched","Dars jadvali","#7e7bc4","▦"],["plan","O‘quv reja","#b39b6b","▤"],["perf","O‘zlashtirish","#e86a3c","%"]],
+ teacher:[["tgrades","Baho qo‘yish","#2a9d8f","★"],["tatt","Davomat","#3a8dbd","✔"],["groups","Fanlar/guruhlar","#7e7bc4","▦"],["tres","Natijalar","#e86a3c","%"]],
+ admin:[["users","Foydalanuvchilar","#2a9d8f","☺"],["pass","Login/parol","#e08e0b","🔑"],["set","Sozlamalar","#7e7bc4","⚙"]]};
+function go(v){view=v;$("#nav").innerHTML=MENU[me.role].map(m=>`<a class="${m[0]==v?"on":""}" data-v="${m[0]}">${m[1]}</a>`).join("");
+ $("#nav").querySelectorAll("a").forEach(a=>a.onclick=()=>go(a.dataset.v));$("#main").innerHTML=(V[v]||V.home)();(W[v]||(()=>{}))()}
+const students=()=>DB.users.filter(u=>u.role=="student");
+const avg=id=>{const g=Object.values(DB.grades[id]||{});return g.length?Math.round(g.reduce((a,b)=>a+b,0)/g.length):0};
+const grade5=n=>n>=86?5:n>=71?4:n>=56?3:2;
+const bar=t=>`<div class="bar"><i>▣</i><span>${esc(me.group||"Boshqaruv")} / ${t}</span></div>`;
+const V={
+home(){return bar({student:"O‘qimoqda",teacher:"O‘qituvchi paneli",admin:"Administrator paneli"}[me.role])+`<div class="sec"><h3>Asosiy bo‘limlar</h3><div class="tiles">${TILES[me.role].map(t=>`<div class="tile" data-v="${t[0]}"><u style="background:${t[2]}">${t[3]}</u>${t[1]}</div>`).join("")}</div></div>`+
+ (me.role=="student"?`<div class="box">O‘rtacha ball: <b>${avg(me.id)}</b> · Qoldirilgan darslar: <b>${Object.values(DB.att[me.id]).filter(x=>x=="n").length}</b></div>`:me.role=="admin"?`<div class="box">Talabalar: <b>${students().length}</b> · O‘qituvchilar: <b>${DB.users.filter(u=>u.role=="teacher").length}</b> · Semestr: <b>${DB.cfg.sem}</b></div>`:`<div class="box">Fan: <b>${me.subj}</b> · Guruh: <b>${me.group}</b> · Talabalar: <b>${students().length}</b></div>`)},
+grades(){return `<div class="box"><h3>Baholarim</h3><div class="ov"><table><tr><th>Fan</th><th>Ball</th><th>Baho</th></tr>${SUBJ.map(s=>{const n=DB.grades[me.id][s];return`<tr><td>${s}</td><td>${n}</td><td><span class="tag ${n>=56?"ok":"no"}">${grade5(n)}</span></td></tr>`}).join("")}</table></div></div>`},
+att(){const a=DB.att[me.id];return `<div class="box"><h3>Davomat</h3><div class="ov"><table><tr><th>Sana</th><th>Holat</th></tr>${DATES.map(d=>`<tr><td>${d}.2026</td><td><span class="tag ${a[d]=="p"?"ok":"no"}">${a[d]=="p"?"Qatnashdi":"Qoldirdi"}</span></td></tr>`).join("")}</table></div></div>`},
+sched(){return `<div class="box"><h3>Dars jadvali</h3><div class="ov"><table>${DAYS.map(d=>`<tr><th>${d}</th><td>${SCH[d].join("<br>")}</td></tr>`).join("")}</table></div></div>`},
+plan(){return `<div class="box"><h3>Fanlar — ${DB.cfg.sem}-semestr</h3><div class="ov"><table><tr><th>#</th><th>Fan</th><th>Kredit</th></tr>${SUBJ.map((s,i)=>`<tr><td>${i+1}</td><td>${s}</td><td>${4+i%3}</td></tr>`).join("")}</table></div></div>`},
+perf(){const a=avg(me.id);return `<div class="box"><h3>O‘zlashtirish natijalari</h3>${SUBJ.map(s=>{const n=DB.grades[me.id][s];return`<div style="margin:8px 0">${s} — ${n}<div style="background:var(--bd);height:10px"><div style="width:${n}%;height:10px;background:${n>=56?"var(--gr)":"var(--rd)"}"></div></div></div>`}).join("")}<p>O‘rtacha ball: <b>${a}</b> (baho ${grade5(a)})</p></div>`},
+tgrades(){return `<div class="box"><h3>${me.subj} — ${me.group}: baho qo‘yish</h3><div class="ov"><table><tr><th>Talaba</th><th>Ball (0–100)</th></tr>${students().map(s=>`<tr><td>${s.name}</td><td><input type="number" min="0" max="100" data-g="${s.id}" value="${DB.grades[s.id][me.subj]}"></td></tr>`).join("")}</table></div><p><button class="btn g" id="sg">Saqlash</button></p></div>`},
+tatt(){return `<div class="box"><h3>Davomat — ${me.group}</h3><div class="row"><select id="ad">${DATES.map(d=>`<option>${d}</option>`).join("")}</select></div><div class="ov"><table id="at"></table></div></div>`},
+groups(){return `<div class="box"><h3>Fanlar va guruhlar</h3><div class="ov"><table><tr><th>Guruh</th><th>Fan</th><th>Talabalar</th></tr><tr><td>${me.group}</td><td>${me.subj}</td><td>${students().length}</td></tr></table></div><p style="color:var(--mu)">Fan va guruhni administrator biriktiradi.</p></div>`},
+tres(){return `<div class="box"><h3>Talabalar natijalari</h3><div class="ov"><table><tr><th>Talaba</th><th>${me.subj}</th><th>O‘rtacha</th><th>Qoldirgan</th></tr>${students().map(s=>{const n=DB.grades[s.id][me.subj];return`<tr><td>${s.name}</td><td><span class="tag ${n>=56?"ok":"no"}">${n}</span></td><td>${avg(s.id)}</td><td>${Object.values(DB.att[s.id]).filter(x=>x=="n").length}</td></tr>`}).join("")}</table></div></div>`},
+users(){return `<div class="box"><h3>Yangi foydalanuvchi</h3><div class="row"><input id="nn" placeholder="F.I.Sh"><input id="ni" placeholder="Login"><input id="np" placeholder="Parol"><select id="nr"><option value="student">Talaba</option><option value="teacher">O‘qituvchi</option><option value="admin">Administrator</option></select><button class="btn g" id="add">Qo‘shish</button></div></div><div class="box"><h3>Foydalanuvchilar</h3><div class="ov"><table><tr><th>Login</th><th>F.I.Sh</th><th>Rol</th><th></th></tr>${DB.users.map(u=>`<tr><td>${u.id}</td><td>${u.name}</td><td>${{student:"Talaba",teacher:"O‘qituvchi",admin:"Admin"}[u.role]}</td><td>${u.id==me.id?"":`<button class="btn r s" data-del="${u.id}">O‘chirish</button>`}</td></tr>`).join("")}</table></div></div>`},
+pass(){return `<div class="box"><h3>Login va parollarni tiklash</h3><div class="ov"><table><tr><th>Login</th><th>Parol</th><th></th></tr>${DB.users.map(u=>`<tr><td>${u.id}</td><td>${u.pw}</td><td><button class="btn s" data-rs="${u.id}">Yangi parol yaratish</button></td></tr>`).join("")}</table></div></div>`},
+set(){return `<div class="box"><h3>Tizim sozlamalari</h3><label>Universitet nomi<input id="c1" value="${esc(DB.cfg.univ)}"></label><label>O‘quv yili<input id="c2" value="${esc(DB.cfg.year)}"></label><label>Semestr<select id="c3">${[1,2,3,4,5,6,7,8].map(n=>`<option ${n==DB.cfg.sem?"selected":""}>${n}</option>`).join("")}</select></label><p><button class="btn g" id="cs">Saqlash</button></p></div>`}};
+const W={
+home(){document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>go(t.dataset.v))},
+tgrades(){$("#sg").onclick=()=>{document.querySelectorAll("[data-g]").forEach(i=>DB.grades[i.dataset.g][me.subj]=Math.max(0,Math.min(100,+i.value||0)));toast("Baholar saqlandi")}},
+tatt(){const r=()=>{const d=$("#ad").value;$("#at").innerHTML=`<tr><th>Talaba</th><th>Holat</th></tr>`+students().map(s=>`<tr><td>${s.name}</td><td><button class="btn s ${DB.att[s.id][d]=="p"?"g":"r"}" data-a="${s.id}">${DB.att[s.id][d]=="p"?"Qatnashdi":"Qoldirdi"}</button></td></tr>`).join("");
+ document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=DB.att[b.dataset.a];a[d]=a[d]=="p"?"n":"p";r();toast("Davomat yangilandi")})};$("#ad").onchange=r;r()},
+users(){$("#add").onclick=()=>{const n=$("#nn").value.trim(),i=$("#ni").value.trim(),p=$("#np").value.trim(),r=$("#nr").value;
+ if(!n||!i||!p)return toast("Barcha maydonlarni to‘ldiring");if(DB.users.some(u=>u.id==i))return toast("Bu login band");
+ const u={id:i,pw:p,role:r,name:n};if(r=="student"){u.group="651-24 DI";DB.grades[i]={};SUBJ.forEach(s=>DB.grades[i][s]=0);DB.att[i]={};DATES.forEach(d=>DB.att[i][d]="p")}if(r=="teacher"){u.group="651-24 DI";u.subj="Matematika"}
+ DB.users.push(u);toast("Foydalanuvchi qo‘shildi");go("users")};
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const k=b.dataset.del;if(b.dataset.s){DB.users=DB.users.filter(u=>u.id!=k);toast("O‘chirildi");go("users")}else{b.dataset.s=1;b.textContent="Tasdiqlash";setTimeout(()=>{b.dataset.s="";b.textContent="O‘chirish"},2500)}})},
+pass(){document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{DB.users.find(u=>u.id==b.dataset.rs).pw=Math.random().toString(36).slice(2,8);toast("Yangi parol yaratildi");go("pass")})},
+set(){$("#cs").onclick=()=>{DB.cfg.univ=$("#c1").value;DB.cfg.year=$("#c2").value;DB.cfg.sem=+$("#c3").value;$("#login h2").textContent=DB.cfg.univ;toast("Sozlamalar saqlandi")}}};
+</script></body></html>
